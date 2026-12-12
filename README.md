@@ -1,98 +1,104 @@
-# ALLIUM-X
+# ![ALLIUM-X — Searching for planetary transits in Kepler DR25](docs/transit.svg)
 
-**A Python pipeline for finding planetary transits in Kepler light curves.**
+[Try the detector](#try-the-detector) · [Results](#development-results) · [Illustrated report](docs/ALLIUM-X-report.pdf) · [Study guide](docs/ALLIUM-X-study-guide.pdf) · [Math notes](docs/derivations.md)
 
-A planet crossing its star blocks a small fraction of the light. A detector glitch can produce a similar dip. ALLIUM-X looks for dips that repeat at regular intervals and checks how much of the evidence comes from a single event.
+**How do you tell a series of planetary transits from a single glitch?** ALLIUM-X is a Python pipeline that searches Kepler brightness measurements for repeated dips. It checks whether each orbit contributes evidence and whether the dips have consistent depths.
 
-[Illustrated report · 5 pages](docs/ALLIUM-X-report.pdf) · [Study guide and interview workbook · 28 pages](docs/ALLIUM-X-study-guide.pdf) · [Mathematical notes](docs/derivations.md) · [Try the detector](#try-the-detector)
+On **706 development stars**, ALLIUM-X recovered **351** injected signals and Kepler’s Transiting Planet Search (TPS) plus Robovetter recovered **312**. Each flagged one of 792 control light curves. We reserved 1,694 other stars for a single blind evaluation.
 
-![ALLIUM-X cleans a light curve, scores individual dips, aligns them at trial periods and checks whether the events agree.](docs/transit-search.svg)
+## One star, two light curves
 
-**Development result** — ALLIUM-X recovered 351 of 706 injected signals, compared with 312 for Kepler’s Transiting Planet Search (TPS) plus Robovetter. Each pipeline flagged one of 792 control light curves. The single blind evaluation on 1,694 held-out stars is pending.
+NASA added artificial planetary transits to real Kepler data so researchers could test detection methods against a known answer. For [KIC 10224459](results/runs_v4/inj1/10224459.json), the injected period was **5.8839 days**. ALLIUM-X found **5.88391 days**. Both pipelines recovered this signal.
 
-## What a recovered transit looks like
+![At the predicted transit time the injected light curve dips by about 350 parts per million. The original measurements stay near zero.](docs/kepler-transit.png)
 
-For [KIC 10224459](results/runs_v4/inj1/10224459.json), ALLIUM-X found a period of **5.88391 days**. NASA’s injection catalog lists 5.8839 days. Both pipelines recovered this signal.
-
-![Kepler observations folded at 5.88391 days. The injected series dips by roughly 350 parts per million at the transit center. The original series stays near zero.](docs/kepler-transit.png)
-
-We lined up 14 quarters of measurements around the predicted transit times, removed local trends and took the median in each half-hour bin. The green curve shows the artificial transit. At its deepest, the star appears about **0.035% dimmer**. The blue curve shows the same star before injection.
+The faint dots are measurements from 14 quarters of data with the injection. To make the repeated dip visible, we lined up the orbits at the recovered period, removed local trends and took half-hour medians. The mint circles trace a **0.035% drop in brightness**. The gold squares show the same star before injection.
 
 ## How the search works
 
-1. **Clean the light curve.** [Preprocessing](allium/preprocess.py) normalizes each observing quarter and gives missing samples zero weight. [Whitening](allium/whiten.py) reduces correlated noise on several timescales.
-2. **Score individual dips.** A [matched filter](allium/ses.py) tests nine transit durations from 1.2 to 24 hours. The [search](allium/search.py) uses stellar density to narrow the range of plausible orbital periods for each duration.
-3. **Find a period.** [Folding](allium/fold.py) lines up events that would recur at the same point in each orbit. The search uses fast folding for short periods and tests alignments anchored on promising dips for long periods. It then refines the period, transit time and duration.
-4. **Check the evidence.** The consistency-regularized multiple-event statistic (CR-MES) penalizes dips with inconsistent depths. A [LightGBM classifier](scripts/evaluate.py) scores [22 diagnostics](allium/vet.py), including odd–even depth differences, secondary dips and proximity to data gaps.
+![Four stages of the search. Clean the light curve, score possible dips, align repeated events and vet each candidate.](docs/transit-search.svg)
 
-### Why check consistency?
+1. **Prepare the data.** [Normalize each observing quarter](allium/preprocess.py), give gaps zero weight and [reduce correlated noise](allium/whiten.py) on several timescales.
+2. **Measure individual dips.** A [matched filter](allium/ses.py) tests nine durations from 1.2 to 24 hours. The [search](allium/search.py) uses stellar density to narrow the plausible orbital periods for each duration.
+3. **Line up the orbits.** For each trial period, [folding](allium/fold.py) brings events at the same orbital phase together. Short periods use fast folding. For long periods the search uses promising individual dips as anchors, then refines the period, transit time and duration.
+4. **Vet the candidates.** A [LightGBM classifier](scripts/evaluate.py) uses [22 diagnostics](allium/vet.py). These include the difference between odd and even transits, evidence of a secondary eclipse and proximity to data gaps.
 
-Imagine four equally precise measurements. The usual combined score adds their individual scores and divides by the square root of the number of events.
+### Why one deep dip can be misleading
 
-| Individual scores | Combined score | After removing the strongest event |
-| --- | ---: | --- |
-| 3, 3, 3, 3 | 12 / √4 = 6 | Three dips remain |
-| 12, 0, 0, 0 | 12 / √4 = 6 | All evidence disappears |
+Suppose we have $n$ equally precise measurements, one for each predicted transit. Let $s_i$ be the signal-to-noise score of dip $i$. The multiple-event statistic (MES) combines them. The scatter statistic $\chi^2$ measures how poorly they agree.
 
-Both patterns start with the same score. For long periods, where only a few transits may be visible, ALLIUM-X also checks what remains after removing the strongest event. The [derivations](docs/derivations.md) cover the general case with unequal uncertainties.
+$$
+\mathrm{MES}=\frac{\sum_{i=1}^{n}s_i}{\sqrt{n}}
+\qquad
+\chi^2=\sum_{i=1}^{n}s_i^2-\mathrm{MES}^2
+$$
 
-## Development benchmark
-
-NASA’s [Kepler DR25 injection experiment](https://exoplanetarchive.ipac.caltech.edu/docs/KeplerSimulated.html) added artificial transits to real observations. We know when each transit should occur, so we can count how often a search recovers it. The catalog’s **expected multiple-event statistic (MES)** estimates signal strength across all transits. Higher values generally mean an easier detection.
-
-| Expected MES | ALLIUM-X | Kepler TPS + Robovetter | Difference |
+| Four dip scores | MES | Scatter $\chi^2$ | Adjusted score (CR-MES) |
 | --- | ---: | ---: | ---: |
-| **All development stars** | **351/706 (49.7%)** | **312/706 (44.2%)** | **+5.5 points** |
-| Below 7.1 | 3/224 (1.3%) | 1/224 (0.4%) | +0.9 points |
-| 7.1 to below 10 · weak | 34/90 (37.8%) | 29/90 (32.2%) | +5.6 points |
-| 10 to below 15 | 64/102 (62.7%) | 59/102 (57.8%) | +4.9 points |
-| 15 or higher · strong | 250/290 (86.2%) | 223/290 (76.9%) | +9.3 points |
+| 4, 4, 4, 4 | 8 | 0 | **8.00** |
+| 16, 0, 0, 0 | 8 | 192 | **1.76** |
 
-Both methods recovered 294 injections and missed 337. ALLIUM-X alone recovered 57 and Kepler alone recovered 18, for a **net gain of 39 recoveries**. [View the per-star data](results/recovery_dev_oof_fa0.0013.csv) or [read the full comparison](results/dev_report_fa0.0013.md).
+Both rows add up to 16, so dividing by $\sqrt{4}$ gives 8 in both cases. In the second row, removing one measurement erases the entire signal. The consistency-regularized score (CR-MES) penalizes this pattern during the search. At the development cutoff of 7, only the first pattern clears the CR-MES check. The classifier still has to accept it.
 
-### How to interpret the numbers
+<details>
+<summary>How the adjusted score falls from 8 to 1.76</summary>
 
-- **Sample.** We [selected 2,400 stars](scripts/select_sample.py) with at least three injected transits and eight quarters of data, excluding known Kepler Object of Interest hosts. We sampled roughly evenly in log expected MES from 3 to 60. The overall rate depends on that mix.
-- **Recovery.** An accepted ALLIUM-X candidate must [match the injected period](allium/match.py) within 1% and the transit center within half the longer duration, allowing for whole orbits. The [Kepler comparison](scripts/kepler_baseline.py) uses the DR25 recovery record and the corresponding Robovetter planet-candidate classification.
-- **Validation.** We used five folds, keeping each star and its controls together. Each star received a score from a model trained on other stars. We then chose the acceptance threshold using the development controls. The saved run required CR-MES ≥ 7 and a classifier score of about 0.953 or higher.
-- **False alarms.** This saved comparison includes 706 inverted and 86 year-scrambled [control light curves](allium/negctl.py). A control counts once if any candidate passes. **One flag in 792 (0.13%)** for each method leaves considerable uncertainty about the rate on new stars. The repository includes later search outputs, so rerunning the calibration can change these numbers.
+The [scoring function](allium/search.py) allows for some variation in depth between orbits and reduces the influence of scatter estimates based on very few events. With the default settings,
+
+$$
+R^2=\frac{\chi^2/(1+0.15^2\,\mathrm{MES}^2/n)+4}{n-1+4}
+\qquad
+\mathrm{CR\text{-}MES}=\frac{\mathrm{MES}}{\sqrt{\max(1,R^2)}}.
+$$
+
+For the outlier, $R^2=(192/1.36+4)/7\approx20.74$, so $8/\sqrt{20.74}\approx1.76$. For four identical dips, $R^2=4/7$ and the score stays at 8. See the [derivation for unequal uncertainties](docs/derivations.md) and the separate check that removes the strongest event.
+
+</details>
+
+## Development results
+
+The [Kepler DR25 injection catalog](https://exoplanetarchive.ipac.caltech.edu/docs/KeplerSimulated.html) estimates each signal’s strength before the search. A higher **expected MES** generally means an easier detection.
+
+![Recovery across ten expected MES ranges. Both pipelines miss all 128 injections in the lowest bin. In the highest bin ALLIUM-X recovers 136 of 138 and Kepler recovers 123.](docs/recovery.png)
+
+| Expected MES | ALLIUM-X | TPS + Robovetter | Gain in percentage points |
+| --- | ---: | ---: | ---: |
+| Below 7.1 | 3/224 (1.3%) | 1/224 (0.4%) | +0.9 |
+| 7.1 to below 10 · weak | 34/90 (37.8%) | 29/90 (32.2%) | +5.6 |
+| 10 to below 15 | 64/102 (62.7%) | 59/102 (57.8%) | +4.9 |
+| 15 or higher · strong | 250/290 (86.2%) | 223/290 (76.9%) | +9.3 |
+| **Overall** | **351/706 (49.7%)** | **312/706 (44.2%)** | **+5.5** |
+
+Both methods recovered 294 injections and missed 337. ALLIUM-X alone recovered 57 and Kepler alone recovered 18, a **net gain of 39**. The advantage varied with signal strength. Kepler recovered one more injection in each of the 7.1–8 and 10–12 bins.
+
+> [!IMPORTANT]
+> These are [development results](results/dev_report_fa0.0013.md). We chose the acceptance threshold using the same controls used to report false alarms. One flag in 792 controls for each method gives an observed rate of 0.13% with considerable uncertainty. The blind evaluation is pending.
+
+<details>
+<summary>Sample selection, validation and the Kepler comparison</summary>
+
+- **Sample.** We [selected 2,400 stars](scripts/select_sample.py) with at least three injected transits and eight quarters of data, excluding known Kepler Object of Interest hosts. We sampled roughly evenly in log expected MES from 3 to 60. The overall recovery rate depends on that mix.
+- **Validation.** We used five folds, keeping each star and its controls together. Each star received a score from a model trained on other stars. The saved comparison required CR-MES ≥ 7 and a classifier score of about 0.953 or higher.
+- **Controls.** [Inversion](allium/negctl.py) turns dips into brightenings. Scrambling reorders years while preserving observing seasons. The saved report used 706 inverted and 86 scrambled light curves. A control counts once if any candidate passes. More searches have finished since that snapshot.
+- **Recovery.** ALLIUM-X requires a [period match](allium/match.py) within 1% and a transit center within half the longer duration, allowing for whole orbits. The [Kepler baseline](scripts/kepler_baseline.py) counts a planet-candidate disposition for the catalog event associated with the injection.
+- **Period ambiguity.** For KIC 11124511, Kepler reported 541.694 days for a 270.8449-day injection. The saved comparison counts that event. Applying the ALLIUM-X period and timing rule to the [saved per-star data](results/recovery_dev_oof_fa0.0013.csv) gives 311 Kepler recoveries instead of 312. The chart and table preserve the original benchmark.
+
+</details>
 
 ### Where the search struggles
 
-The strong-signal recovery target is 95%. Of the 40 strong signals missed, **18 lasted more than 24 hours, the longest duration in the initial search grid**. For strong signals lasting up to 24 hours, ALLIUM-X recovered 245/267 (91.8%) and Kepler recovered 219/267 (82.0%). At a [looser threshold](results/dev_report_fa0.01.md), ALLIUM-X reached 94.0% on that subset while flagging 7/792 controls.
+**Long transits.** Of the 40 strong signals missed, 18 lasted more than 24 hours, the longest duration in the initial grid. Among strong signals lasting up to 24 hours, ALLIUM-X recovered 245/267 (91.8%) and Kepler recovered 219/267 (82.0%). A [looser threshold](results/dev_report_fa0.01.md) raised ALLIUM-X recovery on this subset to 94.0% and flagged 7/792 controls. The goal remains 95% across all strong signals.
 
-The weak-signal gain was five stars out of 90. The sample is small, and the 5.6-point improvement falls short of the 10-point target.
+**Weak signals.** The gain was five stars out of 90. That falls short of the 10-point target and could change substantially with a few different outcomes.
 
 ### Search speed
 
-In a [separate single-threaded test](scripts/bench_bls.py) on 20 development stars, ALLIUM-X used **about 80% less CPU time** than wotan detrending followed by Astropy Box Least Squares (BLS). This comparison excludes vetting. It measures a different baseline from the Kepler recovery study above.
+In a [separate single-threaded test](scripts/bench_bls.py) on 20 stars with expected MES from 7.1 to below 20, ALLIUM-X used **80% less CPU time** on average than wotan detrending followed by Astropy Box Least Squares (BLS). The [timings](results/bench_bls.csv) cover the search alone. They exclude vetting and provide no timing comparison with Kepler TPS.
 
 | Search | Mean CPU seconds per star | First candidate matched |
 | --- | ---: | ---: |
 | ALLIUM-X | 33.4 | 15/20 |
 | wotan + BLS | 166.8 | 8/20 |
-
-[Inspect the individual timings](results/bench_bls.csv)
-
-## Check the results locally
-
-Run this from the repository root with Python 3. It reads the saved development CSV using only the standard library.
-
-```bash
-python3 - <<'PY'
-import csv
-from collections import Counter
-
-with open("results/recovery_dev_oof_fa0.0013.csv", newline="") as f:
-    rows = list(csv.DictReader(f))
-assert all(row["split"] == "dev" for row in rows)
-pairs = Counter((r["allium_vet"] == "True", r["tps_rv"] == "True") for r in rows)
-both = pairs[True, True]
-print("Stars:", len(rows))
-print("ALLIUM-X:", both + pairs[True, False])
-print("Kepler + Robovetter:", both + pairs[False, True])
-PY
-```
 
 ## Try the detector
 
@@ -126,6 +132,38 @@ print(f"Recovered {candidate['P']:.4f} days")
 ```
 
 In our test the detector printed `Recovered 3.2506 days`. Small numerical differences are possible. The first run can take longer while Numba compiles the search.
+
+<details>
+<summary>Verify the recovery counts and rebuild the figures</summary>
+
+Run this from the repository root with Python 3. It reads the saved development CSV using only the standard library.
+
+```bash
+python3 - <<'PY'
+import csv
+from collections import Counter
+
+with open("results/recovery_dev_oof_fa0.0013.csv", newline="") as f:
+    rows = list(csv.DictReader(f))
+assert all(row["split"] == "dev" for row in rows)
+pairs = Counter((r["allium_vet"] == "True", r["tps_rv"] == "True") for r in rows)
+both = pairs[True, True]
+print("Stars:", len(rows))
+print("ALLIUM-X:", both + pairs[True, False])
+print("Kepler + Robovetter:", both + pairs[False, True])
+PY
+```
+
+To redraw the recovery chart from the [per-star CSV](results/recovery_dev_oof_fa0.0013.csv), install Pandas and Matplotlib in the environment above and run the [figure script](scripts/readme_figures.py).
+
+```bash
+python -m pip install pandas matplotlib
+python scripts/readme_figures.py
+```
+
+Add `--transit` to regenerate the folded light curve when `data/lc/inj1/10224459.npz` and `data/lc/obs/10224459.npz` are available. The script fits a line using measurements 4–10 hours on either side of each transit before folding.
+
+</details>
 
 <details>
 <summary>Working with the full development sample</summary>
