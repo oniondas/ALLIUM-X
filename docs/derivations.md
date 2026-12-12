@@ -182,8 +182,7 @@ on dev-split negatives and then frozen for the blind split.
 
 ## 7. Vetter
 
-A gradient-boosted tree classifier (LightGBM) uses 21 light-curve-only diagnostics
-(`allium/vet.py`):
+A gradient-boosted tree classifier (LightGBM) uses [22 diagnostics](../allium/vet.py). These include
 
 - consistency: χ²/dof, leave-one-out minimum MES, largest single-event fraction,
   fraction of positive single events
@@ -201,5 +200,8 @@ Training data:
 - positives: candidates ephemeris-matched to DR25 INJ1 injections (dev split)
 - negatives: every candidate from inverted and scrambled dev light curves
 
-Out-of-fold scores come from 5-fold cross-validation grouped by star. The threshold is the lowest
-score whose star-level false-alarm rate on dev negatives is ≤ 1%.
+Out-of-fold scores come from 5-fold cross-validation grouped by star. The [evaluation script](../scripts/evaluate.py)
+selects an acceptance threshold on development controls for the requested false-alarm rate.
+A control light curve counts once if any candidate passes both the score and CR cuts.
+The [matched comparison](../results/dev_report_fa0.0013.md) used `--fa 0.0013` (one flag in 792 controls).
+The [looser comparison](../results/dev_report_fa0.01.md) used `--fa 0.01` (seven flags in 792).
