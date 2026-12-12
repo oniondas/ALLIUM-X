@@ -1,55 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 268" width="1120" height="268" role="img" aria-labelledby="title desc">
-  <title id="title">How ALLIUM-X turns a light curve into a transit candidate</title>
-  <desc id="desc">Schematic. Clean the stellar brightness measurements, score possible dips, align events at a trial period, then check the consistency of the signal and apply a classifier.</desc>
-  <defs>
-    <g id="arrow" fill="none" stroke="#91a7cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-15 0H13M4 -9L13 0L4 9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="268" viewBox="0 0 1200 268" role="img" aria-labelledby="t d">
+  <title id="t">From brightness measurements to a candidate</title>
+  <desc id="d">Clean the time series, filter it for dips, fold the signal across orbits and vet candidates. Each stage is illustrated schematically.</desc>
+  <rect width="1200" height="268" fill="#05152b"/>
+  <path d="M300 32V236M600 32V236M900 32V236" stroke="#294465" stroke-width="1.5"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g font-size="20" font-weight="bold" fill="#ffbf50" letter-spacing="1">
+      <text x="32" y="55">01</text><text x="332" y="55">02</text>
+      <text x="632" y="55">03</text><text x="932" y="55">04</text>
     </g>
-    <g id="dip" fill="none" stroke-linejoin="round">
-      <path d="M0 0H68L82 35H110L124 0H192"/>
+    <g font-size="26" font-weight="bold" fill="white">
+      <text x="76" y="55">Clean</text><text x="376" y="55">Filter</text>
+      <text x="676" y="55">Fold</text><text x="976" y="55">Vet</text>
     </g>
-  </defs>
-  <rect width="1120" height="268" rx="14" fill="#101d38"/>
-  <g font-family="Arial, Helvetica, sans-serif" fill="#f8faff">
-    <g font-size="17" font-weight="700" letter-spacing="1.5" fill="#61ead6">
-      <text x="30" y="38">01  /  CLEAN</text>
-      <text x="310" y="38">02  /  FILTER</text>
-      <text x="590" y="38">03  /  FOLD</text>
-      <text x="870" y="38">04  /  VET</text>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 113H268M332 146H568M632 114H868M932 148H1168" stroke="#436184" stroke-width="1.5" stroke-dasharray="4 6"/>
+      <path d="M32 112l7 -3 7 5 7 -3 7 4 6 29 6 -2 6 -31 7 -2 7 7 7 -4 7 2 7 -3 7 -3 7 8 7 -4 7 2 7 32 6 -3 6 -35 7 5 7 -2 7 4 7 -7 7 3 7 4 7 -5 7 3 7 -3 7 33 6 -2 6 -30 7 4 7 -6 7 3" stroke="#59b9ff" stroke-width="3"/>
+      <path d="M332 145l8 -4 8 4 9 -2 6 -13 5 -35 6 32 6 16 8 1 9 -4 9 5 8 -3 9 4 10 -3 10 -13 7 -39 6 40 7 13 9 -4 9 3 9 -4 8 6 10 -3 10 2 7 -15 7 -34 6 37 7 11 10 -2 12 3" stroke="#59b9ff" stroke-width="3"/>
+      <path d="M632 98l22 3 21 -4 25 4 18 -2 14 31 20 -2 14 3 14 -33 22 4 21 -6 21 3 24 -2M632 128l22 -2 21 5 25 -3 17 2 15 28 20 3 14 -3 14 -29 22 -2 21 3 21 -4 24 4" stroke="#406da0" stroke-width="2.5"/>
+      <path d="M632 114H718L732 144H766L780 114H868" stroke="#59b9ff" stroke-width="3.5"/>
+      <path d="M932 108H1168" stroke="#ffbf50" stroke-width="2" stroke-dasharray="6 6"/>
     </g>
-    <g font-size="24" font-weight="700">
-      <text x="30" y="72">Stellar brightness</text>
-      <text x="310" y="72">Possible dips</text>
-      <text x="590" y="72">Repeated events</text>
-      <text x="870" y="72">Candidate checks</text>
+    <g fill="#ffbf50">
+      <circle cx="368" cy="95" r="5"/><circle cx="450" cy="91" r="5"/><circle cx="532" cy="95" r="5"/>
+      <path d="M1100 148V92H1116V148ZM1139 148V84H1155V148Z"/>
     </g>
-    <g stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <path d="M30 122H242M310 164H522" stroke="#576b91" stroke-dasharray="4 5" stroke-width="2"/>
-      <path d="M30 121l7 -5 7 7 8 -2 6 4 7 37 8 -5 6 -38 8 -4 7 8 7 -1 8 -7 8 10 7 -6 7 42 9 2 8 -46 8 7 8 -2 7 -5 8 9 7 -5 7 -3 8 42 8 -3 6 -35 8 2 7 -7 9 6" stroke="#b3aeff" stroke-width="3"/>
-      <path d="M345 104V172M415 104V172M485 104V172" stroke="#576b91" stroke-width="2" stroke-dasharray="4 5"/>
-      <path d="M310 163L320 159L332 165L338 148L345 108L352 147L360 164L370 159L382 163L396 155L402 164L408 146L415 103L422 147L428 163L441 157L455 164L465 160L472 164L479 147L485 110L492 148L500 163L512 157L522 163" stroke="#61ead6" stroke-width="3.5"/>
-      <g stroke="#928de3" stroke-width="2.5">
-        <path d="M596 113l17 -4 14 6 15 -3 14 4 14 -6 13 39 14 -4 13 3 15 -36 13 2 12 -5 15 7 16 -4 15 1"/>
-        <path d="M596 133l20 -2 12 5 13 -3 17 4 14 -3 14 32 12 -2 12 5 13 -38 15 5 15 -1 15 -4 13 3 15 -3"/>
-      </g>
-      <use href="#dip" x="600" y="123" stroke-width="4" stroke="#61ead6"/>
-      <use href="#arrow" x="274" y="135"/>
-      <use href="#arrow" x="554" y="135"/>
-      <use href="#arrow" x="834" y="135"/>
-    </g>
-    <g font-size="18">
-      <text x="870" y="122">Repeating</text>
-      <text x="870" y="165">One outlier</text>
-      <path d="M985 131v-27m17 27v-24m17 24v-28m17 28v-26" stroke="#61ead6" stroke-width="10"/>
-      <path d="M985 172v-3m17 3v-32m17 32v-2m17 2v-4" stroke="#ffd083" stroke-width="10"/>
-      <path d="M1057 116l7 7 14 -16" fill="none" stroke="#61ead6" stroke-width="4" stroke-linecap="round"/>
-      <path d="M1060 149l15 15m0 -15l-15 15" stroke="#ffd083" stroke-width="4" stroke-linecap="round"/>
-    </g>
-    <g font-size="20" fill="#d1dcf5">
-      <text x="30" y="212">Mask gaps and reduce<tspan x="30" dy="26">correlated noise.</tspan></text>
-      <text x="310" y="212">Score dips at nine<tspan x="310" dy="26">trial durations.</tspan></text>
-      <text x="590" y="212">Line up the dips at<tspan x="590" dy="26">each trial period.</tspan></text>
-      <text x="870" y="212">Test consistency and<tspan x="870" dy="26">score 22 diagnostics.</tspan></text>
+    <path d="M944 148V133H960V148ZM983 148V121H999V148ZM1022 148V128H1038V148ZM1061 148V113H1077V148Z" fill="#59b9ff"/>
+    <g font-size="21" fill="#d4e5fa">
+      <text x="32" y="201">Mask gaps and reduce<tspan x="32" dy="28">correlated noise.</tspan></text>
+      <text x="332" y="201">Score individual dips<tspan x="332" dy="28">at nine durations.</tspan></text>
+      <text x="632" y="201">Align transits at each<tspan x="632" dy="28">trial orbital period.</tspan></text>
+      <text x="932" y="201">Rank candidates using<tspan x="932" dy="28">22 diagnostic features.</tspan></text>
     </g>
   </g>
 </svg>
