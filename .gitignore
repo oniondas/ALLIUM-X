@@ -1,0 +1,17 @@
+data/lc/
+data/raw/
+data/catalogs/*.txt
+data/catalogs/*.parquet
+data/catalogs/*.csv
+__pycache__/
+*.pyc
+.cache/
+results/**/*.npz
+logs/
+.snap/
+results/runs/
+results/runs_*/
+results/features/
+results/features_*/
+results/runs_v4/
+results/features_v4/
