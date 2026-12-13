@@ -9,7 +9,7 @@
 
 **ALLIUM-X** searches Kepler light curves for the small, periodic dips in brightness caused by a planet crossing its star. The Python pipeline checks how consistently those dips recur across orbits, reducing the influence of isolated glitches.
 
-On 706 development stars, ALLIUM-X recovered **49.7%** of injected signals. Kepler’s Transiting Planet Search (TPS) plus Robovetter recovered **44.2%**. Both flagged one of 792 control light curves. A single blind evaluation on 1,694 held-out stars is pending.
+On 706 development stars, ALLIUM-X recovered **49.2%** of injected signals. Kepler’s Transiting Planet Search (TPS) plus Robovetter recovered **44.2%**. Each flagged one of 1,412 control light curves in the [full development comparison](results/dev_full_v4/README.md). A single blind evaluation on 1,694 held-out stars is pending.
 
 ## A transit every 5.88 days
 
@@ -67,32 +67,36 @@ The [Kepler DR25 injection catalog](https://exoplanetarchive.ipac.caltech.edu/do
 
 | Expected MES | ALLIUM-X | TPS + Robovetter | Gain in percentage points |
 | --- | ---: | ---: | ---: |
-| Below 7.1 | 3/224 (1.3%) | 1/224 (0.4%) | +0.9 |
+| Below 7.1 | 1/224 (0.4%) | 1/224 (0.4%) | 0.0 |
 | 7.1 to below 10 · weak | 34/90 (37.8%) | 29/90 (32.2%) | +5.6 |
-| 10 to below 15 | 64/102 (62.7%) | 59/102 (57.8%) | +4.9 |
+| 10 to below 15 | 62/102 (60.8%) | 59/102 (57.8%) | +2.9 |
 | 15 or higher · strong | 250/290 (86.2%) | 223/290 (76.9%) | +9.3 |
-| **Overall** | **351/706 (49.7%)** | **312/706 (44.2%)** | **+5.5** |
+| **Overall** | **347/706 (49.2%)** | **312/706 (44.2%)** | **+5.0** |
 
-Both methods recovered 294 injections and missed 337. ALLIUM-X alone recovered 57 and Kepler alone recovered 18, a **net gain of 39**. The advantage varied with signal strength. Kepler recovered one more injection in each of the 7.1–8 and 10–12 bins.
+Both methods recovered 294 injections and missed 341. ALLIUM-X alone recovered 53 and Kepler alone recovered 18, a **net gain of 35**. The advantage varied with signal strength. Kepler recovered one more injection in the 7.1–8 bin and three more in the 10–12 bin.
 
-**False alarms.** Both methods flagged 1/792 control curves (0.13%) in the [saved benchmark](results/dev_report_fa0.0013.md). We used these controls to set the threshold. One flag leaves considerable uncertainty about performance on new stars.
+**False alarms.** Both methods flagged 1/1,412 control curves (0.071%) in the [saved benchmark](results/dev_full_v4/dev_report_fa0.0013.md). We used these controls to set the threshold. One flag leaves considerable uncertainty about performance on new stars.
 
 <details>
 <summary>Sample selection, validation and the Kepler comparison</summary>
 
 - **Sample.** We [selected 2,400 stars](scripts/select_sample.py) with at least three injected transits and eight quarters of data, excluding known Kepler Object of Interest hosts. We sampled roughly evenly in log expected MES from 3 to 60. The overall recovery rate depends on that mix.
-- **Validation.** We used five folds, keeping each star and its controls together. Each star received a score from a model trained on other stars. The saved comparison required CR-MES ≥ 7 and a classifier score of about 0.953 or higher.
-- **Controls.** [Inversion](allium/negctl.py) turns dips into brightenings. Scrambling reorders years while preserving observing seasons. The saved report used 706 inverted and 86 scrambled light curves. A control counts once if any candidate passes. More searches have finished since that snapshot.
+- **Validation.** We used five folds, keeping each star and its controls together. Each star received a score from a model trained on other stars. The saved comparison required CR-MES ≥ 7 and a classifier score of about 0.961 or higher.
+- **Controls.** [Inversion](allium/negctl.py) turns dips into brightenings. Scrambling reorders years while preserving observing seasons. The saved report used 706 inverted and 706 scrambled light curves. A control counts once if any candidate passes.
 - **Recovery.** ALLIUM-X requires a [period match](allium/match.py) within 1% and a transit center within half the longer duration, allowing for whole orbits. The [Kepler baseline](scripts/kepler_baseline.py) counts a planet-candidate disposition for the catalog event associated with the injection.
-- **Period ambiguity.** For KIC 11124511, Kepler reported 541.694 days for a 270.8449-day injection. The saved comparison counts that event. Applying the ALLIUM-X period and timing rule to the [saved per-star data](results/recovery_dev_oof_fa0.0013.csv) gives 311 Kepler recoveries instead of 312. The chart and table preserve the original benchmark.
+- **Period ambiguity.** For KIC 11124511, Kepler reported 541.694 days for a 270.8449-day injection. The saved comparison counts that event. Applying the ALLIUM-X period and timing rule to the [saved per-star data](results/dev_full_v4/recovery_dev_oof_fa0.0013.csv) gives 311 Kepler recoveries instead of 312. The chart and table use the Kepler catalog convention.
 
 </details>
 
 ### Where the search struggles
 
-**Long transits.** Of the 40 strong signals missed, 18 lasted more than 24 hours, the longest duration in the initial grid. Among strong signals lasting up to 24 hours, ALLIUM-X recovered 245/267 (91.8%) and Kepler recovered 219/267 (82.0%). A [looser threshold](results/dev_report_fa0.01.md) raised ALLIUM-X recovery on this subset to 94.0% and flagged 7/792 controls. The goal remains 95% across all strong signals.
+**Long transits.** Of the 40 strong signals missed, 18 lasted more than 24 hours, the longest duration in the initial grid. Among strong signals lasting up to 24 hours, ALLIUM-X recovered 245/267 (91.8%) and Kepler recovered 219/267 (82.0%). A [looser threshold](results/dev_full_v4/dev_report_fa0.01.md) raised ALLIUM-X recovery on this subset to 92.9% and flagged 14/1,412 controls. The goal remains 95% across all strong signals.
 
 **Weak signals.** The gain was five stars out of 90. That falls short of the 10-point target and could change substantially with a few different outcomes.
+
+### What we tested next
+
+On the original development split, adding 32–82 hour templates increased total recovery from 347 to 350 but reduced strong recovery from 250 to 249. A smaller classifier recovered 36 weak signals instead of 34 and lost two strong ones. Lowering the consistency cutoff alone made no difference. We kept v4 as the reference. See the [experiments across ten star partitions](results/dev_full_v4/README.md#development-experiments) and [reproduction instructions](results/dev_full_v4/README.md#reproduction).
 
 ### Search speed
 
@@ -146,7 +150,7 @@ python3 - <<'PY'
 import csv
 from collections import Counter
 
-with open("results/recovery_dev_oof_fa0.0013.csv", newline="") as f:
+with open("results/dev_full_v4/recovery_dev_oof_fa0.0013.csv", newline="") as f:
     rows = list(csv.DictReader(f))
 assert all(row["split"] == "dev" for row in rows)
 pairs = Counter((r["allium_vet"] == "True", r["tps_rv"] == "True") for r in rows)
@@ -157,7 +161,7 @@ print("Kepler + Robovetter:", both + pairs[False, True])
 PY
 ```
 
-To redraw the recovery chart from the [per-star CSV](results/recovery_dev_oof_fa0.0013.csv), install Pandas and Matplotlib in the environment above and run the [figure script](scripts/readme_figures.py).
+To redraw the recovery chart from the [per-star CSV](results/dev_full_v4/recovery_dev_oof_fa0.0013.csv), install Pandas and Matplotlib in the environment above and run the [figure script](scripts/readme_figures.py).
 
 ```bash
 python -m pip install pandas matplotlib
@@ -197,12 +201,12 @@ do
 done
 ```
 
-Check for missing quarters, search errors and incomplete features before running `python scripts/evaluate.py --fa 0.0013`. It writes into `results/` and can replace the saved development report. Completing the scrambled controls changes the calibration sample, so a fresh run can give different results.
+Check for missing quarters, search errors and incomplete features before running `python scripts/evaluate.py --fa 0.0013`. It writes into `results/` and can replace the saved development report. To repeat the development experiments from the saved features, follow the [validation instructions](results/dev_full_v4/README.md).
 
 </details>
 
 ## Next steps
 
-Complete the scrambled controls, test longer durations on development stars and freeze the search and thresholds before the single blind evaluation.
+Investigate the strong signals still missed at the candidate generation stage. Freeze the search, classifier and decision thresholds before the single blind evaluation.
 
 Signals in the original observations require catalog checks and pixel-level follow-up. **No planet discovery is claimed.**

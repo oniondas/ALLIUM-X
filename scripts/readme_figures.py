@@ -126,7 +126,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--transit", action="store_true")
     args = parser.parse_args()
-    data = pd.read_csv(REPO / "results/recovery_dev_oof_fa0.0013.csv")
+    data = pd.read_csv(REPO / "results/dev_full_v4/recovery_dev_oof_fa0.0013.csv")
     if not (len(data) == 706 and data.kic.is_unique and data.split.eq("dev").all()):
         raise ValueError("Expected 706 unique development stars")
     recovery(data)

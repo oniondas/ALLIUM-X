@@ -203,5 +203,5 @@ Training data:
 Out-of-fold scores come from 5-fold cross-validation grouped by star. The [evaluation script](../scripts/evaluate.py)
 selects an acceptance threshold on development controls for the requested false-alarm rate.
 A control light curve counts once if any candidate passes both the score and CR cuts.
-The [matched comparison](../results/dev_report_fa0.0013.md) used `--fa 0.0013` (one flag in 792 controls).
-The [looser comparison](../results/dev_report_fa0.01.md) used `--fa 0.01` (seven flags in 792).
+The [matched comparison](../results/dev_full_v4/dev_report_fa0.0013.md) used `--fa 0.0013` (one flag in 1,412 controls).
+The [looser comparison](../results/dev_full_v4/dev_report_fa0.01.md) used `--fa 0.01` (14 flags in 1,412).

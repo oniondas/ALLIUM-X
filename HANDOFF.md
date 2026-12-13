@@ -1,4 +1,11 @@
-# ALLIUM-X — handoff notes (state as of 2026-12-12 ~11:15 UTC)
+# ALLIUM-X development status · 13 December 2026
+
+The [full development comparison](results/dev_full_v4/README.md) supersedes the partial control results below. The v4 search outputs are collected. Do not restart the historical queues or the paused competitor benchmark. The long-duration and smaller-tree experiments are complete. The primary v4 settings remain unchanged. The blind split is reserved for one evaluation after the model and thresholds are frozen.
+
+## Historical handoff · 12 December 2026
+
+The following worker instructions and counts describe the previous session.
+
 
 See `README.md` for an overview of the system and `docs/derivations.md` for the maths.
 
