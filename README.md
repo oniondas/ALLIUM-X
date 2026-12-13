@@ -4,8 +4,6 @@
   <a href="#development-results">Results</a> &nbsp; · &nbsp;
   <a href="#how-the-search-works">Method</a> &nbsp; · &nbsp;
   <a href="#try-the-detector">Quick start</a> &nbsp; · &nbsp;
-  <a href="docs/ALLIUM-X-report.pdf">Research report</a> &nbsp; · &nbsp;
-  <a href="docs/ALLIUM-X-study-guide.pdf">Study guide</a> &nbsp; · &nbsp;
   <a href="docs/derivations.md">Derivations</a>
 </p>
 

@@ -15,3 +15,9 @@ results/features/
 results/features_*/
 results/runs_v4/
 results/features_v4/
+
+# Local reading materials
+*.[pP][dD][fF]
+private/
+*[sS]tudy-[gG]uide*
+*[sS]tudy-[nN]otes*
